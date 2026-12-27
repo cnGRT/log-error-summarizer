@@ -1,2 +1,36 @@
-# log-error-summarizer
-Summarize log events by error type and date, stdlib only.
+# Log Error Summarizer
+
+把一堆散落在各版本目录里的 `.log`，按「错误类型 × 日期」归类成一张 CSV 表。
+
+原本是为某个 Windows 桌面应用写的：日志分散在多个版本目录的 `Runtime/Logs/` 下，文件名带日期，需要快速看出哪类报错在哪几天集中出现。规则表是纯文本配置，改成自己项目的日志关键词即可复用。
+
+## 特性
+
+- 只读扫描，不修改、不删除任何日志文件，也不读取授权类文件
+- `RULES` 按「大类 / 类型名 / 关键词列表」定义，匹配顺序即优先级，每行只归入一类
+- 自动从文件名提取日期，输出 CSV 带各大类小计与总计
+- 内置 `EXPLAIN_RE`，先剥离日志里固定的说明文字，避免把正常说明误判成报错
+- CSV 为 UTF-8 带 BOM，Excel 可直接打开
+
+## 用法
+
+```
+python log_error_summary.py --root ./logs --out summary.csv
+```
+
+`--root` 默认为当前目录，脚本递归查找 `**/Runtime/Logs/*.log`；`--out` 默认为脚本同目录下的 `log_error_summary.csv`。
+
+输出示例列：`大类, 类型, 12/01, 12/02, ..., 合计`，末尾附各大类小计与总计行。
+
+## 适配自己的项目
+
+改 `RULES` 里的关键词即可；`collect_log_files()` 里的目录模式（`**/Runtime/Logs/*.log`）和 `DATE_RE`（文件名中的 8 位日期）也可以按需调整。
+
+
+## 隐私说明
+
+本仓库只包含代码与文档，**不包含任何个人数据**。运行时生成的 CSV / 图形文件默认被 `.gitignore` 忽略，请勿把数据文件、日志原文件或包含身份信息的文件提交到公开仓库。
+
+## License
+
+MIT
